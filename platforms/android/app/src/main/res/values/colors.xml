@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Archweb palette: dark navbar, Arch blue accent. -->
+    <color name="archweb_dark">#333333</color>
+    <color name="archweb_blue">#0088CC</color>
+    <color name="archweb_logo_accent">#2E97C3</color>
+    <color name="archweb_page">#F6F9FC</color>
+</resources>

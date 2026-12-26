@@ -1,0 +1,21 @@
+starlette>=0.40.0
+uvicorn>=0.30.0
+requests>=2.32.0
+PySocks>=1.7.1
+scikit-learn>=1.5.0
+numpy>=1.26.0
+pillow>=10.0.0
+opencv-python-headless>=4.9.0
+# Optional spaCy NER: catches names, places, organizations, and groups in prompts.
+#   pip install spacy
+#   python -m spacy download en_core_web_sm
+# Auto-detected at startup; disable with ENABLE_SPACY_NER=0 or pick another
+# installed model with SPACY_NER_MODEL=...
+spacy>=3.8.0
+# SAM 3 visual PHI segmentation is NOT a guard dependency: it runs in an
+# isolated venv installed from the app (Vault → Anon features → SAM 3 vision)
+# or with: python3 tools/install_sam3.py
+# Optional Hugging Face upgrade for transformer NER & dense semantic embeddings:
+# transformers>=4.45.0
+# sentence-transformers>=3.2.0
+# torch>=2.4.0

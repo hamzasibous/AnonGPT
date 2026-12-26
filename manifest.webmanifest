@@ -1,0 +1,17 @@
+{
+  "name": "AnonGPT — Hybrid AI Privacy Chat",
+  "short_name": "AnonGPT",
+  "description": "Privacy-first document chat that blurs sensitive data locally before sending it to your own LLM API. No Firebase.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f9fc",
+  "theme_color": "#08c",
+  "icons": [
+    {
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": "1.2.0",
+  "name": "secdoc-local-blur-hybrid-policy",
+  "remoteConfigDefaults": {
+    "long_note_chars": 4000,
+    "cloud_model": "gemini-2.5-flash",
+    "strict_enterprise_mode": false,
+    "pii_auto_protect": true,
+    "enable_multimodal_cloud": true
+  },
+  "visualPhiPrompts": [
+    "human face",
+    "hospital wristband",
+    "barcode",
+    "patient name label",
+    "prescription header"
+  ],
+  "sensitivityTiers": {
+    "hybrid": {
+      "inferenceMode": "PREFER_ON_DEVICE",
+      "cloudSync": true,
+      "allowMultimodalCloud": true,
+      "description": "Runs locally via Gemini Nano / Apple Foundation Models when available; falls back to Gemini Cloud with PII redaction."
+    },
+    "cloudPreferred": {
+      "inferenceMode": "PREFER_IN_CLOUD",
+      "cloudSync": true,
+      "allowMultimodalCloud": true,
+      "description": "Routes long documents, complex synthesis, and multimodal notes to Gemini Cloud; falls back on-device if offline."
+    }
+  },
+  "tasks": {
+    "summary": "Summarize this note in 3 concise, high-signal bullet points.",
+    "actions": "Extract concrete action items as a Markdown checklist (- [ ] Owner \u2014 Task). If none, state 'No explicit action items found.'",
+    "rewrite": "Rewrite this note to be clear, structured, and executive-ready while preserving every factual detail.",
+    "brief": "Return a JSON object with keys: headline (string), keyPoints (string[]), decisions (string[]), actionItems (array of {task, owner, due}), riskLevel ('low'|'medium'|'high').",
+    "ask": "Answer the user's question strictly using facts present in the note. If the note does not contain the answer, clearly say so."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Private Brief — Hybrid AI Side Panel",
+  "version": "1.0.0",
+  "description": "Clip pages or selections and run Firebase AI Logic Hybrid Inference (Gemini Nano on-device + Cloud fallback) with local PII protection.",
+  "permissions": ["sidePanel", "contextMenus", "activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1:8787/*", "http://localhost:8787/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open Private Brief Side Panel"
+  }
+}

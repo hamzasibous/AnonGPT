@@ -1,0 +1,10 @@
+# Android build outputs and machine-specific config
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+.idea/
+# Web app copied into the APK at build time (source of truth is the repo root)
+app/src/main/assets/www/

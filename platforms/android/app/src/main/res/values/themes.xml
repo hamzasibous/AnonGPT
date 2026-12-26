@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Archweb chrome: dark status bar matching the navbar, light page. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/archweb_dark</item>
+        <item name="android:navigationBarColor">@color/archweb_dark</item>
+        <item name="android:windowBackground">@color/archweb_page</item>
+        <item name="android:colorAccent">@color/archweb_blue</item>
+    </style>
+</resources>

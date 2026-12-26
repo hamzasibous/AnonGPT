@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/notes/{noteId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'title', 'body', 'workspace', 'tags', 'pinned', 'updated', 'private'
+        ])
+        && (!('private' in request.resource.data) || request.resource.data.private == false)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 300
+        && request.resource.data.body is string
+        && request.resource.data.body.size() < 200000
+        && request.resource.data.updated is int;
+    }
+
+    // Non-sensitive AI routing telemetry (never stores prompt or note contents)
+    match /users/{uid}/telemetry/{eventId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'task', 'policyMode', 'inferenceSource', 'redactedCount', 'latencyMs', 'charCount', 'platform', 'createdAt'
+        ])
+        && request.resource.data.task is string
+        && request.resource.data.policyMode is string
+        && request.resource.data.inferenceSource is string
+        && request.resource.data.createdAt is int;
+    }
+  }
+}

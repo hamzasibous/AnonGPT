@@ -1,0 +1,1855 @@
+/*
+ * AnonGPT front end.
+ *
+ * The base layer is the real Archweb stylesheet set, vendored verbatim in
+ * ./vendor so the shell, boxes, tables, search field, headings and footer
+ * match archlinux.org rather than an imitation of it. Those sheets are linked
+ * from index.html (in this file's original @import order) so they download in
+ * parallel instead of chaining through CSS imports.
+ *
+ * Everything below is the application layer: it only adds the chat workspace
+ * geometry and the controls Archweb does not ship.
+ */
+
+:root {
+  --secdoc-blue: #08c;
+  --secdoc-blue-dark: #07b;
+  --secdoc-logo-accent: #2e97c3;
+  --secdoc-panel: #ecf2f5;
+  --secdoc-border: #bcd;
+  --secdoc-border-strong: #bbb;
+  --secdoc-text-soft: #666;
+  --secdoc-red: rgb(207, 0, 0);
+}
+
+/* Archweb centers the page and enforces a desktop minimum width. The app is
+ * a full-height workspace: give the shell a DEFINITE height so flex children
+ * are bounded and only .chat-thread scrolls (never the page itself). */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  min-width: 0;
+  text-align: left;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#content {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75em 0 0;
+}
+
+h1, h2, h3, h4, h5 {
+  overflow-wrap: anywhere;
+}
+
+/* The vendored navbar expects an image logo and a floated menu. Keep the
+ * Archweb bar, colors, sizing and five-pixel blue rule, but use the AnonGPT
+ * wordmark and a flex menu. */
+#archnavbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5em;
+}
+
+#archnavbar #logo {
+  background: none !important;
+  width: auto !important;
+  height: 40px !important;
+  float: none !important;
+}
+
+#archnavbar #logo a {
+  display: flex !important;
+  align-items: center;
+  gap: 0.4em;
+  width: auto !important;
+  height: 40px !important;
+  text-indent: 0 !important;
+  color: #fff;
+  font-size: 1.85em;
+  font-weight: bold;
+  letter-spacing: -0.01em;
+}
+
+#archnavbar #logo svg {
+  flex: none;
+  color: var(--secdoc-blue);
+}
+
+#archnavbar #logo a:hover {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+#archnavbar #logo .brand-gpt,
+#archnavbar #logo a:hover .brand-gpt {
+  color: var(--secdoc-logo-accent);
+}
+
+#archnavbarmenu {
+  margin-left: auto;
+}
+
+#archnavbar #archnavbarlist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#archnavbar #archnavbarlist li {
+  padding-top: 0;
+}
+
+#archnavbar #archnavbarlist li a {
+  color: #999;
+}
+
+#archnavbar #archnavbarlist li a:hover,
+#archnavbar #archnavbarlist li#anb-home a {
+  color: #fff !important;
+}
+
+/* ---- Workspace geometry ------------------------------------------------- */
+
+.app {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 1em;
+  align-items: stretch;
+}
+
+/* Archweb puts the page content on the left and its widgets on the right. */
+.chat-main {
+  order: 1;
+}
+
+.sidebar {
+  order: 2;
+}
+
+.sidebar {
+  width: 290px;
+  min-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 0;
+}
+
+.chat-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  background: transparent;
+  border: 0;
+}
+
+/* ---- Sidebar ----------------------------------------------------------- */
+
+.sidebar-top {
+  display: flex;
+  gap: 0.35em;
+  align-items: stretch;
+}
+
+.new-chat-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.45em 0.6em;
+  background: var(--secdoc-blue);
+  border: 1px solid var(--secdoc-blue-dark);
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.92em;
+}
+
+.new-chat-btn:hover {
+  background: var(--secdoc-blue-dark);
+  color: #fff;
+}
+
+#pkgsearch {
+  margin: 0;
+  background: var(--secdoc-logo-accent);
+  border-color: var(--secdoc-blue);
+}
+
+#pkgsearch label {
+  display: block;
+  width: auto;
+  margin-bottom: 0.25em;
+  padding: 0;
+}
+
+#pkgsearch input {
+  float: none;
+  width: 100%;
+  box-sizing: border-box;
+  border-color: #08c;
+}
+
+.ws-bar {
+  display: flex;
+  gap: 0.35em;
+}
+
+.ws-pill {
+  flex: 1;
+  padding: 0.3em 0.45em;
+  background: #e4eeff;
+  border: 1px solid var(--secdoc-border);
+  color: var(--secdoc-blue-dark);
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+.ws-pill:hover {
+  background: #fff;
+  border-color: var(--secdoc-blue);
+  color: var(--secdoc-blue-dark);
+}
+
+.ws-pill.on {
+  background: var(--secdoc-blue);
+  border-color: var(--secdoc-blue-dark);
+  color: #fff;
+}
+
+.sidebar-recent {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.sidebar-recent > h3 {
+  margin: 0 0 0.45em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px dotted var(--secdoc-border-strong);
+  font-size: 0.92em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chat-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--secdoc-border);
+}
+
+.note {
+  padding: 0.42em 0.45em;
+  border-bottom: 1px dotted var(--secdoc-border-strong);
+  cursor: pointer;
+  background: transparent;
+}
+
+.note:last-child {
+  border-bottom: 0;
+}
+
+.note:hover {
+  background: #e4eeff;
+}
+
+.note.on {
+  background: #fff;
+  outline: 1px solid var(--secdoc-border);
+}
+
+.note-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+
+.note-top b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+
+.note-snippet {
+  display: block;
+  margin-top: 0.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8em;
+  color: var(--secdoc-text-soft);
+}
+
+/* ---- Chat header ------------------------------------------------------- */
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.45em 0.65em;
+  background: var(--secdoc-panel);
+  border: 1px solid var(--secdoc-border);
+}
+
+.sidebar-overlay {
+  display: none;
+}
+
+.header-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.chat-title-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 460px;
+  padding: 0.12em 0.25em;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #222;
+  font-size: 1.18em;
+  font-weight: bold;
+}
+
+.chat-title-input:hover {
+  background: #fff;
+  border-color: var(--secdoc-border);
+}
+
+.chat-title-input:focus {
+  background: #fff;
+  border-color: var(--secdoc-blue);
+  outline: none;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #555;
+}
+
+.icon-btn:hover {
+  background: #e4eeff;
+  border-color: var(--secdoc-border);
+  color: var(--secdoc-blue-dark);
+}
+
+.danger-icon:hover {
+  background: #f2dede;
+  border-color: #ebccd1;
+  color: #a94442;
+}
+
+#sidebar-toggle {
+  display: none;
+}
+
+.sidebar-close {
+  display: none;
+}
+
+/* ---- Tor pill + relay panel (chat header) ------------------------------ */
+
+.tor-control {
+  position: relative;
+}
+
+.tor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.34em 0.55em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  color: #555;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.tor-pill:hover:not(:disabled) {
+  background: #e4eeff;
+  color: var(--secdoc-blue-dark);
+}
+
+.tor-pill:focus-visible {
+  outline: 1px dotted var(--secdoc-blue);
+  outline-offset: 1px;
+}
+
+.tor-pill[aria-checked="true"] {
+  background: #e4eeff;
+  border-color: var(--secdoc-blue);
+  color: var(--secdoc-blue-dark);
+  font-weight: bold;
+}
+
+.tor-pill .tor-logo {
+  opacity: 0.72;
+  transition: opacity 0.12s ease;
+}
+
+.tor-pill[aria-checked="true"] .tor-logo {
+  opacity: 1;
+}
+
+/* Flat Archweb-style switch */
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 14px;
+  background: #f4f4f4;
+  border: 1px solid #8a8a8a;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 10px;
+  height: 10px;
+  background: #777;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.tor-pill[aria-checked="true"] .switch-track {
+  background: #dbe8ff;
+  border-color: var(--secdoc-blue);
+}
+
+.tor-pill[aria-checked="true"] .switch-track::after {
+  transform: translateX(12px);
+  background: var(--secdoc-blue);
+}
+
+.tor-pill.is-busy .switch-track::after {
+  animation: tor-busy 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes tor-busy {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+
+.tor-logo {
+  width: auto;
+  height: 20px;
+  display: block;
+  flex: none;
+}
+
+.tor-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.tor-panel-title .tor-logo {
+  height: 24px;
+}
+
+.tor-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(600px, calc(100vw - 2em));
+  max-height: min(70vh, 460px);
+  overflow: auto;
+  padding: 0.55em;
+  background: #fff;
+  border: 1px solid #bcd;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  text-align: left;
+}
+
+.tor-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin-bottom: 0.3em;
+}
+
+.tor-state {
+  flex: none;
+  color: #777;
+  font-size: 0.78em;
+  white-space: nowrap;
+}
+
+.tor-state[data-state="on"] {
+  color: #2f6b2f;
+  font-weight: bold;
+}
+
+.tor-state[data-state="connecting"] {
+  color: #8a6d00;
+}
+
+.tor-state[data-state="error"] {
+  color: #a94442;
+}
+
+.tor-panel #tor-msg {
+  margin-bottom: 0.35em;
+  font-size: 0.85em;
+}
+
+.tor-waiting-gif {
+  display: block;
+  margin: 0.35em 0;
+  max-width: 100%;
+  height: auto;
+}
+
+.tor-waiting-gif[hidden] {
+  display: none;
+}
+
+.tor-panel-foot {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  margin-top: 0.45em;
+}
+
+.tor-panel-foot input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85em;
+}
+
+.tor-bridge {
+  margin-top: 0.5em;
+}
+
+.tor-bridge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin-bottom: 0.15em;
+}
+
+.tor-bridge-label {
+  display: block;
+  width: auto;
+  color: #666;
+  font-size: 0.8em;
+}
+
+.tor-bridge-type-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  max-width: 60%;
+}
+
+.tor-bridge-head select {
+  max-width: 70%;
+  padding: 0.12em 0.2em;
+  font-size: 0.78em;
+}
+
+.tor-bridge textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4em;
+  font-family: monospace;
+  font-size: 0.78em;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.tor-bridge textarea:disabled {
+  background: #f4f4f4;
+  color: #888;
+}
+
+.tor-bridge-note {
+  margin-top: 0.15em;
+  font-size: 0.75em;
+}
+
+/* ---- Messages ---------------------------------------------------------- */
+
+.banner {
+  padding: 0.5em 0.7em;
+  border-bottom: 1px solid var(--secdoc-border);
+  background: #ffd;
+  font-size: 0.9em;
+}
+
+.banner.warn {
+  margin: 0.5em 0.7em 0;
+  border: 1px solid #ebccd1;
+  background: #f2dede;
+  color: #a94442;
+}
+
+.chat-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.7em 0.9em 0;
+  background: #f6f9fc;
+  border: 1px solid var(--secdoc-border);
+}
+
+.chat-empty {
+  max-width: 720px;
+  margin: 0.2em auto 1em;
+}
+
+.chat-empty h2 {
+  margin-bottom: 0.5em;
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid #888;
+  font-size: 1.45em;
+}
+
+.empty-icon {
+  margin-bottom: 0.3em;
+  color: var(--secdoc-blue);
+}
+
+.chat-empty p {
+  max-width: 620px;
+  margin: 0 0 1em;
+  color: #555;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.chip-btn {
+  padding: 0.32em 0.55em;
+  background: #eee;
+  border: 1px solid var(--secdoc-border-strong);
+  color: #222;
+  font-size: 0.85em;
+}
+
+.chip-btn:hover {
+  background: #e4eeff;
+  border-color: var(--secdoc-blue);
+  color: var(--secdoc-blue-dark);
+}
+
+.msg {
+  padding: 0.7em 0;
+  border-top: 1px dotted var(--secdoc-border-strong);
+}
+
+.msg:first-child {
+  border-top: 0;
+}
+
+.msg-role {
+  display: block;
+  margin-bottom: 0.3em;
+  color: var(--secdoc-text-soft);
+  font-size: 0.75em;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.msg.user .msg-role {
+  color: var(--secdoc-blue-dark);
+}
+
+.msg-bubble {
+  font-size: 0.95em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg.user .msg-bubble {
+  padding: 0.5em 0.65em;
+  background: var(--secdoc-panel);
+  border: 1px solid var(--secdoc-border);
+}
+
+.msg.assistant .msg-bubble {
+  padding: 0;
+  background: transparent;
+}
+
+.msg-bubble .loading-gif {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin: 0.25em 0;
+}
+
+.msg-bubble.rendered {
+  white-space: normal;
+}
+
+.msg-bubble.rendered > :first-child {
+  margin-top: 0;
+}
+
+.msg-bubble.rendered > :last-child {
+  margin-bottom: 0;
+}
+
+.msg-bubble.rendered p {
+  margin: 0 0 0.6em;
+}
+
+.msg-bubble.rendered h3,
+.msg-bubble.rendered h4,
+.msg-bubble.rendered h5,
+.msg-bubble.rendered h6 {
+  margin: 0.8em 0 0.3em;
+  padding: 0;
+  border: 0;
+  font-size: 1.02em;
+  line-height: 1.35;
+}
+
+.msg-bubble.rendered ul,
+.msg-bubble.rendered ol {
+  margin: 0.3em 0 0.6em;
+  padding-left: 1.5em;
+}
+
+.msg-bubble.rendered li {
+  margin: 0.15em 0;
+}
+
+.msg-bubble.rendered li > p {
+  margin: 0;
+}
+
+.msg-bubble.rendered blockquote {
+  margin: 0.5em 0;
+  padding: 0.15em 0 0.15em 0.6em;
+  border-left: 3px solid var(--secdoc-border);
+  color: #555;
+}
+
+.msg-bubble.rendered code {
+  padding: 0 0.2em;
+  background: #ffd;
+  border: 1px solid var(--secdoc-border);
+  font-family: monospace, monospace;
+  font-size: 0.9em;
+}
+
+.msg-bubble.rendered pre {
+  margin: 0.4em 0 0.6em;
+  padding: 0.5em;
+  overflow-x: auto;
+  background: #f6f9fc;
+  border: 1px solid var(--secdoc-border);
+}
+
+.msg-bubble.rendered pre code {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.msg-bubble.rendered a {
+  color: var(--secdoc-blue);
+}
+
+.msg-imgs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin-top: 0.45em;
+}
+
+.msg-img-card {
+  max-width: 270px;
+  padding: 0.3em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  font-size: 0.8em;
+}
+
+.msg-img-card .mut {
+  display: block;
+  margin-bottom: 0.25em;
+  color: var(--secdoc-text-soft);
+}
+
+.msg-img-card img {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+}
+
+.msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.45em;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  background: #eee;
+  border: 1px solid var(--secdoc-border-strong);
+  color: #555;
+  font-size: 0.75em;
+}
+
+.msg-meta .sm.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--secdoc-text-soft);
+}
+
+.msg-meta .sm.ghost:hover {
+  background: #e4eeff;
+  color: var(--secdoc-blue-dark);
+}
+
+/* ---- Composer and blur studio ----------------------------------------- */
+
+.composer-shell {
+  padding: 0;
+  background: transparent;
+  border-top: 0;
+}
+
+.pending-blur-bar {
+  margin: 0 0 0.5em;
+  padding: 0.55em 0.6em;
+  max-height: min(300px, 34vh);
+  overflow-y: auto;
+  background: var(--secdoc-panel);
+  border: 1px solid var(--secdoc-border);
+}
+
+.blur-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.blur-bar-head h3 {
+  margin: 0 0 0.1em;
+  border: 0;
+  font-size: 1em;
+}
+
+.blur-bar-head .mut {
+  display: block;
+  color: var(--secdoc-text-soft);
+  font-size: 0.8em;
+}
+
+.blur-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.queue-table {
+  width: auto;
+  margin: 0.5em 0;
+  font-size: 0.82em;
+}
+
+.queue-table th {
+  white-space: nowrap;
+  background: #e4eeff;
+}
+
+.queue-table td {
+  white-space: normal;
+}
+
+.pii-editor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.25em 0.35em;
+  border: 1px solid var(--secdoc-border);
+  background: #fff;
+  color: #333;
+}
+
+.pii-editor-value {
+  padding: 0.05em 0.25em;
+  background: #fff3a3;
+  color: #222;
+}
+
+.pii-editor-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em;
+}
+
+.pii-label-select {
+  padding: 0.1em 0.25em;
+  background: #eee;
+  border: 1px solid var(--secdoc-border-strong);
+  color: #333;
+  font-size: 0.78em;
+}
+
+.ft-inline-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.ft-settings-desc {
+  margin: 0.2em 0 0.5em;
+  font-size: 0.85em;
+}
+
+#finetune-settings table.pretty2 {
+  width: 100%;
+  margin: 0;
+}
+
+#finetune-settings td,
+#finetune-settings th {
+  padding: 0.3em 0.45em;
+  font-size: 0.85em;
+}
+
+#ft-history-table {
+  width: 100%;
+  margin: 0;
+}
+
+#ft-history-table td,
+#ft-history-table th {
+  padding: 0.25em 0.4em;
+  font-size: 0.78em;
+}
+
+#ft-history-table td:nth-child(4) {
+  overflow-wrap: anywhere;
+}
+
+.region-chip .pii-label-select {
+  font-size: 0.95em;
+}
+
+.hint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+  margin-bottom: 0.4em;
+  color: #a94442;
+  font-size: 0.85em;
+}
+
+.hint-bar:empty {
+  display: none;
+}
+
+.composer-box {
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+}
+
+.composer-box:focus-within {
+  border-color: var(--secdoc-blue);
+}
+
+.composer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.3em 0.35em;
+  background: #f6f9fc;
+  border-bottom: 1px solid var(--secdoc-border);
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #555;
+}
+
+.tool-btn:hover {
+  background: #e4eeff;
+  border-color: var(--secdoc-border);
+  color: var(--secdoc-blue-dark);
+}
+
+.tool-btn-text {
+  width: auto;
+  padding: 0 0.5em;
+  font-size: 0.85em;
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tool-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: #555;
+}
+
+.composer-select {
+  max-width: 150px;
+  padding: 0.22em 0.3em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  color: #222;
+  font-size: 0.85em;
+}
+
+.composer-input-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4em;
+  padding: 0.35em 0.45em;
+}
+
+.chat-input-mirror-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-input-highlights {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  min-height: 24px;
+  max-height: 200px;
+  padding: 0.2em 0;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+  color: transparent;
+  font-family: inherit;
+  font-size: 0.95em;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.chat-input-highlights .pii-highlight {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border-radius: 2px;
+  background: #fff3a3;
+  color: transparent;
+  box-shadow: inset 0 -1px 0 #e0c200;
+}
+
+#chat-input {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 100%;
+  min-height: 24px;
+  max-height: 200px;
+  padding: 0.2em 0;
+  background: transparent;
+  border: 0;
+  box-sizing: border-box;
+  color: #222;
+  font-size: 0.95em;
+  line-height: 1.5;
+  resize: none;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+#chat-input:focus {
+  outline: none;
+}
+
+#chat-input::placeholder {
+  color: #888;
+}
+
+.audio-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: #f6f9fc;
+  border: 1px solid var(--secdoc-border-strong);
+  color: #555;
+}
+
+.audio-btn:hover:not(:disabled) {
+  background: #e4eeff;
+  border-color: var(--secdoc-blue);
+  color: var(--secdoc-blue-dark);
+}
+
+.audio-btn.recording {
+  background: var(--secdoc-red);
+  border-color: #900;
+  color: #fff;
+}
+
+.audio-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.app-status {
+  padding: 0.2em 0.45em;
+  background: #f6f9fc;
+  border-top: 1px dotted var(--secdoc-border-strong);
+  color: var(--secdoc-text-soft);
+  font-size: 0.8em;
+}
+
+.app-status.warn {
+  color: var(--secdoc-red);
+}
+
+.send-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--secdoc-blue);
+  border: 1px solid var(--secdoc-blue-dark);
+  color: #fff;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: var(--secdoc-blue-dark);
+}
+
+.send-btn:disabled {
+  background: #ccc;
+  border-color: var(--secdoc-border-strong);
+  color: #666;
+}
+
+.composer-advanced {
+  padding: 0.25em 0.45em;
+  background: #f6f9fc;
+  border-top: 1px dotted var(--secdoc-border-strong);
+}
+
+.concept-input {
+  width: 100%;
+  padding: 0.1em 0;
+  background: transparent;
+  border: 0;
+  color: var(--secdoc-text-soft);
+  font-size: 0.8em;
+}
+
+.concept-input:focus {
+  color: #222;
+  outline: none;
+}
+
+/* ---- Attachments, regions, studio panes -------------------------------- */
+
+.attachments-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-bottom: 0.4em;
+}
+
+.attachments-bar:empty {
+  display: none;
+}
+
+.att-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.15em 0.4em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  font-size: 0.8em;
+}
+
+.att-chip button {
+  padding: 0 0.15em;
+  background: transparent;
+  border: 0;
+  color: var(--secdoc-text-soft);
+  font-size: 1em;
+  line-height: 1;
+}
+
+.att-chip button:hover {
+  color: var(--secdoc-red);
+}
+
+.studio-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.studio-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.5em;
+}
+
+.studio-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  padding: 0.35em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+}
+
+.studio-pane-hdr {
+  color: #555;
+  font-size: 0.8em;
+}
+
+.draw-wrap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: #000;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.draw-wrap img,
+.studio-pane > img {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
+.draw-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.draw-rect {
+  position: absolute;
+  border: 2px dashed var(--secdoc-blue);
+  background: rgba(228, 238, 255, 0.3);
+}
+
+.region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.region-chip {
+  padding: 0.1em 0.4em;
+  background: #e4eeff;
+  border: 1px solid var(--secdoc-border);
+  color: var(--secdoc-blue-dark);
+  font-size: 0.78em;
+}
+
+.region-chip-action {
+  cursor: pointer;
+  user-select: none;
+}
+
+.region-chip-action:hover {
+  border-color: var(--secdoc-blue);
+}
+
+.region-chip.rejected {
+  background: #eee;
+  border-color: var(--secdoc-border-strong);
+  color: #666;
+  text-decoration: line-through;
+}
+
+.chip-remove {
+  margin-left: 0.3em;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  color: var(--secdoc-red);
+}
+
+.chip-revert {
+  padding: 0.1em 0.45em;
+}
+
+.region-batch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.1em 0.35em;
+  background: #f6f9fc;
+  border: 1px dashed var(--secdoc-border-strong);
+}
+
+.region-batch-tag {
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #555;
+}
+
+.region-batch button.sm {
+  padding: 0.1em 0.45em;
+}
+
+/* ---- Dialogs ----------------------------------------------------------- */
+
+dialog.box {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 680px;
+  max-height: 90vh;
+  margin: auto;
+  padding: 0.9em;
+  overflow: auto;
+  background: var(--secdoc-panel);
+  border: 1px solid var(--secdoc-border);
+  font-size: 0.812em;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+dialog h2 {
+  margin-bottom: 0.5em;
+  font-size: 1.35em;
+}
+
+dialog h3 {
+  margin-top: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4em;
+  margin-top: 0.8em;
+}
+
+.dialog-actions.spread {
+  justify-content: space-between;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0.6em 0;
+}
+
+.form-row label {
+  width: 7em;
+}
+
+.form-row input {
+  flex: 1;
+  min-width: 12em;
+}
+
+.diff-box {
+  padding: 0.5em;
+  max-height: 260px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  font-family: monospace, monospace;
+  font-size: 0.8em;
+  white-space: pre-wrap;
+}
+
+.preview-token-wrap {
+  margin-top: 0.6em;
+}
+
+.preview-token-title {
+  margin: 0 0 0.25em;
+  font-size: 0.9em;
+}
+
+.preview-token-scroll {
+  max-height: 160px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+}
+
+.preview-token-table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+}
+
+.preview-token-table th,
+.preview-token-table td {
+  white-space: normal;
+  word-break: break-word;
+  padding: 0.28em 0.45em;
+  font-size: 0.9em;
+}
+
+.preview-token-table .token-key {
+  white-space: nowrap;
+  font-family: monospace, monospace;
+}
+
+.preview-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin-top: 0.6em;
+}
+
+.preview-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.5em;
+}
+
+.preview-img-card {
+  padding: 0.4em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  font-size: 0.85em;
+}
+
+.preview-img-card img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-top: 0.3em;
+  object-fit: contain;
+}
+
+.mut {
+  color: var(--secdoc-text-soft);
+}
+
+/* Archweb controls are flat. Give native controls the same frame. */
+button {
+  padding: 0.35em 0.7em;
+  background: #eee;
+  border: 1px solid var(--secdoc-border-strong);
+  color: #222;
+  font: inherit;
+}
+
+button:hover:not(:disabled) {
+  background: #e4eeff;
+  border-color: #08c;
+  color: var(--secdoc-blue-dark);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sm,
+button.sm,
+label.sm {
+  display: inline-block;
+  padding: 0.2em 0.5em;
+  background: #eee;
+  border: 1px solid var(--secdoc-border-strong);
+  color: #222;
+  font-size: 0.82em;
+  font-weight: normal;
+}
+
+.sm:hover,
+button.sm:hover:not(:disabled),
+label.sm:hover {
+  background: #e4eeff;
+  border-color: #08c;
+  color: var(--secdoc-blue-dark);
+}
+
+.p,
+button.p {
+  padding: 0.35em 0.8em;
+  background: var(--secdoc-blue);
+  border: 1px solid var(--secdoc-blue-dark);
+  color: #fff;
+  font-weight: bold;
+}
+
+.p:hover,
+button.p:hover:not(:disabled) {
+  background: var(--secdoc-blue-dark);
+  color: #fff;
+}
+
+input[type="text"],
+input[type="password"],
+select,
+textarea {
+  padding: 0.25em 0.3em;
+  background: #fff;
+  border: 1px solid var(--secdoc-border);
+  color: #222;
+  font: inherit;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--secdoc-blue);
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 1px dotted var(--secdoc-blue);
+  outline-offset: 1px;
+}
+
+/* ---- Responsive drawer ------------------------------------------------- */
+
+@media (max-width: 950px) {
+  #sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 300px;
+    min-width: 300px;
+    padding: 0.75em;
+    overflow-y: auto;
+    background: #f6f9fc;
+    border-right: 1px solid var(--secdoc-border);
+    transform: translateX(-100%);
+    transition: transform 0.18s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .sidebar-overlay.open {
+    display: block;
+  }
+
+  .chat-main {
+    height: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  #archnavbar {
+    flex-wrap: wrap;
+    gap: 0.4em;
+  }
+
+  #archnavbar #logo a {
+    font-size: 1.5em;
+  }
+
+  #archnavbarlist li {
+    padding-right: 0.6em;
+    padding-left: 0;
+  }
+
+  #content {
+    width: 100%;
+    padding: 0;
+  }
+
+  .app {
+    gap: 0;
+  }
+
+  .chat-main {
+    border-right: 0;
+    border-left: 0;
+  }
+
+  .chat-thread {
+    padding: 0.6em 0.6em 0;
+  }
+
+  .composer-shell {
+    padding: 0.45em 0.45em 0.35em;
+  }
+
+  .tor-label {
+    display: none;
+  }
+
+  .composer-select {
+    max-width: 108px;
+    font-size: 0.78em;
+  }
+}
+
+/* Header popovers anchor to the viewport on narrow screens. */
+@media (max-width: 900px) {
+  .tor-panel {
+    position: fixed;
+    left: 0.5em;
+    right: 0.5em;
+    top: 3.5em;
+    width: auto;
+    max-height: 75vh;
+  }
+}
+
+/* Vault: all keys in one dialog (flat Archweb controls, no rounded corners) */
+dialog.vault-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-width: 560px;
+}
+.vault-section { border-top: 1px solid var(--secdoc-border-strong); padding-top: 0.8em; margin-top: 0.8em; }
+.vault-section h3 { margin: 0 0 0.4em; font-size: 1em; }
+.vault-section .dialog-actions.spread { justify-content: flex-start; }
+
+/* Vault form: Archweb-style label/field rows, no wrapping labels */
+.vault-dialog .form-row {
+  display: grid;
+  grid-template-columns: 12em minmax(0, 1fr);
+  gap: 0.35em 0.6em;
+  margin: 0.4em 0;
+  align-items: center;
+}
+.vault-dialog .form-row label { width: auto; white-space: nowrap; }
+.vault-dialog .form-row input,
+.vault-dialog .form-row select,
+.vault-dialog .form-row textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.vault-dialog .form-row textarea { padding: 0.25em 0.35em; font: inherit; font-size: 0.9em; resize: vertical; }
+
+/* Vault: multiple LLM keys + switching, styled like an Archweb table */
+.llm-key-list {
+  margin: 0.4em 0;
+  border: 1px solid var(--secdoc-border);
+  background: #fff;
+}
+.llm-key-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 0.5em;
+  border: 0;
+  border-bottom: 1px solid var(--secdoc-border);
+  border-radius: 0;
+}
+.llm-key-row:last-child { border-bottom: 0; }
+.llm-key-row.on { background: #e4eeff; }
+.llm-key-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.llm-key-pick input { flex: none; }
+.llm-key-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.llm-key-sub { font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.llm-form-title { margin: 0.9em 0 0.2em; font-size: 1em; }
+
+/* Redacted PDF library (Archweb table + compact action buttons) */
+.pdf-lib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin: 0.4em 0;
+}
+.pdf-lib-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.pdf-lib-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+
+/* Feature downloads in Vault: compact Archweb table. */
+#feature-download-table { width: 100%; margin: 0.4em 0; }
+.feature-logo {
+  width: 16px;
+  height: 16px;
+  margin-right: 0.45em;
+  vertical-align: -3px;
+  color: var(--secdoc-blue);
+}
+img.feature-logo { object-fit: contain; }
+#feature-download-table td { vertical-align: middle; white-space: nowrap; }
+#feature-download-table th:first-child,
+#feature-download-table td:first-child { width: 100%; white-space: normal; }
+
+/* Tor circuit table (Archweb pretty2 inside the Onionize section) */
+.tor-relay-wrap { margin-top: 0.4em; overflow-x: auto; }
+.tor-relay-wrap table.pretty2 { width: 100%; margin: 0; }
+.tor-relay-wrap th,
+.tor-relay-wrap td { white-space: nowrap; padding: 0.28em 0.35em; }
+.tor-relay-wrap td { font-size: 0.85em; }
+.relay-flag {
+  width: 20px;
+  height: 15px;
+  object-fit: cover;
+  border: 1px solid #ccd;
+  vertical-align: -2px;
+  margin-right: 0.3em;
+}
+
+/* Hidden must beat component display rules (settings page / app shell toggling). */
+[hidden] { display: none !important; }
+
+/* Settings page: Onionize lives here as a section, not a header popup. */
+.settings-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  background: #fff;
+  padding: 1em 1.2em;
+  box-sizing: border-box;
+}
+.settings-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  border-bottom: 1px solid var(--secdoc-border, #bcd);
+  padding-bottom: 0.5em;
+  margin-bottom: 1em;
+}
+.settings-page-head h2 { margin: 0; font-size: 1.15em; }
+.settings-page .tor-panel {
+  position: static;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.settings-page .onionize-section { padding: 0; }
+
+@media (max-width: 480px) {
+  .vault-dialog .form-row { grid-template-columns: 1fr; }
+  .vault-dialog .form-row label { white-space: normal; }
+}

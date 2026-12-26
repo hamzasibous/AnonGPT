@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash: Archweb dark behind the launcher mark. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/archweb_dark</item>
+        <item name="android:navigationBarColor">@color/archweb_dark</item>
+        <item name="android:windowBackground">@color/archweb_page</item>
+        <item name="android:colorAccent">@color/archweb_blue</item>
+        <item name="android:windowSplashScreenBackground">@color/archweb_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

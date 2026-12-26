@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Private Brief Side Panel</title>
+  <style>
+    body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px;background:#f6f5f1;color:#1b1b18}
+    @media(prefers-color-scheme:dark){body{background:#131312;color:#eeede7}textarea,select,input,pre,.card{background:#1d1c1a!important;color:#eeede7!important;border-color:#31302b!important}}
+    .row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+    button,select,input{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #d8d6ce;background:#fff;cursor:pointer}
+    button.p{background:#2557d6;border-color:#2557d6;color:#fff;font-weight:600}
+    textarea{width:100%;min-height:150px;padding:10px;border-radius:10px;border:1px solid #d8d6ce;background:#fff;box-sizing:border-box;font:inherit}
+    .card{background:#fff;border:1px solid #d8d6ce;border-radius:10px;padding:10px;white-space:pre-wrap;min-height:80px}
+    .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#e5e7eb;margin-right:6px}
+    .badge.d{background:#178048;color:#fff}.badge.c{background:#2557d6;color:#fff}
+  </style>
+</head>
+<body>
+  <div class="row" style="justify-content:space-between">
+    <strong>🔒 Private Brief</strong>
+    <button id="grab">Grab Page / Selection</button>
+  </div>
+  <input id="title" type="text" placeholder="Clip title" style="width:100%;box-sizing:border-box;margin-bottom:8px">
+  <textarea id="body" placeholder="Select text on any tab or paste here…"></textarea>
+  <div class="row">
+    <span id="route" class="badge">⚡ PREFER_ON_DEVICE</span>
+    <span id="guard" class="badge" title="Optional local Privacy Guard used for fine-tuned /analyze results">🛡 Guard: checking…</span>
+  </div>
+  <div class="row">
+    <input id="guard-url" type="text" placeholder="http://127.0.0.1:8787" aria-label="Local Privacy Guard URL" style="flex:1" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="row">
+    <select id="task" style="flex:1">
+      <option value="summary">Summarize</option>
+      <option value="actions">Action items</option>
+      <option value="rewrite">Rewrite clearly</option>
+    </select>
+    <button id="run" class="p">Run Hybrid AI</button>
+  </div>
+  <div id="badges" style="margin-bottom:6px"></div>
+  <div id="out" class="card">Clip any page to analyze with Firebase AI Logic.</div>
+  <div class="row"><button id="copy">Copy result</button></div>
+  <script type="module" src="./sidepanel.js"></script>
+</body>
+</html>

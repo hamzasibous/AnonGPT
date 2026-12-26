@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "guard/**",
+      "tests/**",
+      "extension/**",
+      "platforms/**",
+      "docs/**",
+      ".github/**",
+      "firebase.json",
+      "firestore.rules",
+      "README.md",
+      "DEMO_SCRIPT.md",
+      "LICENSE",
+      "run.py",
+      ".logs/**",
+      "**/.*"
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

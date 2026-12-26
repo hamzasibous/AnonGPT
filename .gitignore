@@ -1,0 +1,64 @@
+# Secrets & credentials — NEVER commit
+.env
+.env.*
+!.env.example
+!.env.*.example
+firebase-config.js
+!firebase-config.example.js
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*credentials*.json
+*api-key*.txt
+*-keys.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.gsk
+*.curl
+*.token
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Local runtime state
+.logs/
+.secdoc.pids.json
+.private-brief.pids.json
+.pdf-redactor.pid
+logs/
+
+# Local fine-tuned adapters and downloaded model weights (user-specific)
+*.pkl
+*.pt
+*.safetensors
+*.gguf
+*.onnx
+models/
+
+# Node / frontend tests
+node_modules/
+deno.lock
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# Android / Gradle build artifacts
+.gradle/
+build/
+*.apk
+*.aab
+local.properties
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

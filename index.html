@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08c">
+  <title>AnonGPT - Hybrid AI Privacy Chat</title>
+  <meta name="description" content="AnonGPT is a privacy-first hybrid AI chat that blurs sensitive data locally before sending it to your own LLM API. No Firebase; your API key stays in your browser.">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <!-- Vendor CSS loads in parallel (same cascade order as the old @import chain). -->
+  <link rel="stylesheet" href="./vendor/archlinux_common_style/generic.css">
+  <link rel="stylesheet" href="./vendor/archlinux_common_style/navbar.css">
+  <link rel="stylesheet" href="./vendor/archweb.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="anb-home">
+  <div id="archnavbar">
+    <div id="logo">
+      <a href="#" id="nav-chat" title="AnonGPT home">
+        <svg width="32" height="30" viewBox="0 0 14 13" fill="currentColor" aria-hidden="true">
+          <path d="M1 0H4v1h1v1h1v2H5v1H1V4H0V3h1V2H0V1h1M8 2h1V1h1V0h3v1h1v1h-1v1h1v1h-1v1H9V4H8M5 7v1h1v4H5v1H4v-1H3v1H2v-1H1V9h1V8h1V7M8 8h1V7h2v1h1v1h1v3h-1v1h-1v-1h-1v1H9v-1H8"/>
+          <path fill="#2E97C3" d="M1 1h3v1h1v2H1V3h1V2H1m9-1h3v1h-1v1h1v1H9V2h1M3 8h2v4H4v-1H3v1H2V9h1M9 8h2v1h1v3h-1v-1h-1v1H9"/>
+        </svg>
+        <span>Anon<span class="brand-gpt">GPT</span></span>
+      </a>
+    </div>
+    <div id="archnavbarmenu">
+      <ul id="archnavbarlist">
+        <li id="anb-home"><a href="#app-shell" title="Open the chat workspace">Chat</a></li>
+        <li><a href="#" id="nav-vault" title="Open the private vault">Vault</a></li>
+        <li><a href="#" id="nav-settings" title="Open settings">Settings</a></li>
+        <li><a href="#" id="nav-diag" title="Open engine diagnostics">Diagnostics</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div id="content">
+  <div class="app" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Chats and local status">
+      <div class="sidebar-top">
+        <button id="new" class="new-chat-btn" aria-label="New chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New chat</span>
+        </button>
+        <button id="sidebar-close" class="icon-btn sidebar-close" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="pkgsearch" class="sidebar-search">
+        <label for="q">Search chats</label>
+        <input id="q" type="text" placeholder="Title or message" aria-label="Search chats">
+      </div>
+
+      <div class="box sidebar-recent">
+        <h3>Recent chats</h3>
+        <div id="list" class="chat-list" role="list"></div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <button id="sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div class="header-center">
+          <input class="chat-title-input" id="title" placeholder="AnonGPT" aria-label="Chat title">
+        </div>
+        <div class="header-right">
+          <div class="tor-control">
+            <button id="tor-toggle" class="tor-pill" type="button" role="switch" aria-checked="false" title="Onionize: route LLM requests through Tor and show relay countries">
+              <img class="tor-logo" src="./assets/onionize.png" alt="">
+              <span class="tor-label">Onionize</span>
+              <span class="switch-track" aria-hidden="true"></span>
+            </button>
+          </div>
+          <button id="del" class="icon-btn danger-icon" title="Delete chat">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="config-banner" class="banner warn" hidden></div>
+
+      <div id="chat-thread" class="chat-thread" aria-live="polite"></div>
+
+      <footer class="composer-shell">
+        <div id="pending-blur-bar" class="pending-blur-bar" hidden>
+          <div class="blur-bar-head">
+            <div>
+              <h3>Blur studio</h3>
+              <span class="mut" id="studio-status"></span>
+            </div>
+            <div class="blur-bar-actions">
+              <select id="manual-box-label" class="composer-select" aria-label="Manual box label" title="Label for newly drawn blur boxes">
+                <option value="manual region">manual region</option>
+              </select>
+              <button id="clear-boxes" class="sm" hidden>Clear manual</button>
+              <button id="download-blurred" class="sm" hidden>Download</button>
+              <button id="save-correction" class="sm" title="Queue every custom-edited image in this note (unedited images are ignored)">Queue edited</button>
+              <button id="train-next" class="sm" title="Fine-tune on exactly one queued image (batch size 1)">Train next</button>
+              <button id="export-corrections" class="sm" title="Export the FIFO manifest (JSONL; image bytes stay on-device)">Export queue</button>
+              <button id="clear-corrections" class="sm" title="Delete the on-device training FIFO">Clear queue</button>
+            </div>
+          </div>
+          <table class="pretty2 queue-table">
+            <tbody>
+              <tr>
+                <th scope="row">Training FIFO</th>
+                <td id="corrections-count">queue: checking...</td>
+              </tr>
+              <tr>
+                <th scope="row">Last action</th>
+                <td id="queue-msg"></td>
+              </tr>
+              <tr>
+                <th scope="row">Fine-tuning</th>
+                <td class="ft-inline-cell">
+                  <span id="ft-inline-status">base</span>
+                  <button id="ft-undo-inline" class="sm" type="button" title="Undo last fine-tuning step" hidden>Undo last</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div id="attachments" class="attachments-bar"></div>
+          <div id="studio-view" class="studio-view"></div>
+        </div>
+
+        <div id="hint" class="hint-bar" role="status"></div>
+
+        <div class="composer-box" id="blur-studio">
+          <div class="composer-tools">
+            <label class="tool-btn" title="Attach image, audio, text file, or PDF (PDFs are redacted and saved to your library)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+              <input id="attach-input" type="file" accept="image/*,audio/*,.txt,.md,.pdf,application/pdf" hidden>
+            </label>
+            <button id="open-pdf-lib" class="tool-btn tool-btn-text" type="button" title="Choose a redacted PDF from your library">PDF library</button>
+            <select id="blur-mode" class="composer-select" aria-label="Blur style">
+              <option value="blur">Blur</option>
+              <option value="pixelate">Pixelate</option>
+              <option value="solid">Solid redaction</option>
+            </select>
+            <select id="add-pii-label" class="composer-select" aria-label="Highlight label" title="Entity label for newly highlighted text">
+              <option value="CUSTOM" selected>CUSTOM</option>
+              <option value="NAME">NAME</option>
+              <option value="ORG">ORG</option>
+              <option value="LOCATION">LOCATION</option>
+              <option value="EMAIL">EMAIL</option>
+              <option value="PHONE">PHONE</option>
+              <option value="MRN">MRN</option>
+              <option value="HEALTH_ID">HEALTH_ID</option>
+              <option value="DOB">DOB</option>
+              <option value="SSN">SSN</option>
+            </select>
+            <button id="add-pii-highlight" class="tool-btn tool-btn-text" type="button" title="Add highlight for selected sensitive text">Add highlight</button>
+            <button id="undo-pii" class="tool-btn tool-btn-text" type="button" title="Undo last highlight edit (Ctrl+Z)" disabled>Undo</button>
+            <button id="redo-pii" class="tool-btn tool-btn-text" type="button" title="Redo highlight edit (Ctrl+Shift+Z)" disabled>Redo</button>
+            <button id="preview-pii" class="tool-btn tool-btn-text" type="button" title="Preview exact cloud payload">Preview payload</button>
+          </div>
+
+          <div class="composer-input-wrap">
+            <div class="chat-input-mirror-wrap">
+              <div id="chat-input-highlights" class="chat-input-highlights" aria-hidden="true"></div>
+              <textarea id="chat-input" rows="1" placeholder="Message AnonGPT..." aria-label="Chat message"></textarea>
+            </div>
+            <button id="audio-btn" class="audio-btn" type="button" aria-label="Add audio" title="Transcribe audio with local Whisper, anonymize with NER, and add to prompt">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8"/></svg>
+              <input id="audio-input" type="file" accept="audio/*" hidden>
+            </button>
+            <button id="run" class="send-btn" aria-label="Send message">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </div>
+
+          <div id="app-status" class="app-status" role="status" aria-live="polite" hidden></div>
+
+          <div class="composer-advanced">
+            <input id="visual-prompts" type="text" class="concept-input"
+              value="human face, hospital wristband, barcode, patient name label, prescription header"
+              placeholder="Blur concepts (comma-separated)"
+              aria-label="SAM 3 concepts to blur">
+          </div>
+        </div>
+
+      </footer>
+    </main>
+  </div>
+</div>
+
+  <section id="settings-page" class="settings-page" hidden aria-label="Settings">
+    <div class="settings-page-head">
+      <h2>Settings</h2>
+      <button id="settings-back" class="p" type="button">Back to chat</button>
+    </div>
+    <section id="onionize-settings" class="box vault-section onionize-section-wrap" aria-label="Onionize">
+<div id="tor-panel" class="tor-panel onionize-section">
+              <div class="tor-panel-head">
+                <strong class="tor-panel-title"><img class="tor-logo" src="./assets/onionize.png" alt="">Onionize relays</strong>
+                <span id="tor-state" class="tor-state" data-state="off">Disconnected</span>
+              </div>
+              <div class="mut" id="tor-msg"></div>
+              <div class="tor-relay-wrap">
+                <table class="pretty2" id="tor-relay-table">
+                  <thead>
+                    <tr>
+                      <th>Circuit</th>
+                      <th>Status</th>
+                      <th>Entry</th>
+                      <th>Middle</th>
+                      <th>Exit</th>
+                      <th>Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="tor-bridge">
+                <div class="tor-bridge-head">
+                  <label class="tor-bridge-label" for="tor-bridges">Bridges</label>
+                  <label class="tor-bridge-label tor-bridge-type-label" for="tor-bridge-type">Type
+                    <select id="tor-bridge-type">
+                      <option value="auto">Auto (detect)</option>
+                      <option value="none">No bridge</option>
+                      <option value="obfs4">obfs4</option>
+                      <option value="snowflake">Snowflake</option>
+                      <option value="meek">Meek</option>
+                      <option value="webtunnel">WebTunnel</option>
+                      <option value="plain">Plain</option>
+                    </select>
+                  </label>
+                </div>
+                <textarea id="tor-bridges" rows="2" placeholder="Paste bridge lines, one per line" spellcheck="false" autocomplete="off"></textarea>
+                <div class="mut tor-bridge-note" id="tor-bridge-note">Lines can be obfs4, snowflake, meek, webtunnel or plain. Type is detected automatically.</div>
+              </div>
+              <div class="tor-panel-foot">
+                <button id="tor-refresh" class="sm" type="button">Refresh</button>
+                <input type="text" id="tor-proxy" placeholder="socks5h://127.0.0.1:9050" aria-label="Tor SOCKS proxy" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+    </section>
+
+    <section id="finetune-settings" class="box vault-section" aria-label="Local model fine-tuning">
+      <div class="tor-panel-head">
+        <strong>Local model fine-tuning</strong>
+        <span id="ft-settings-msg" class="mut"></span>
+      </div>
+      <p class="mut ft-settings-desc">Models fine-tune locally only on edited text and edited images when you send a message.</p>
+      <div class="tor-relay-wrap">
+        <table class="pretty2" id="ft-status-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Engine</th>
+              <th>Steps</th>
+              <th>Last loss</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Text NER</th>
+              <td id="ft-text-mode">—</td>
+              <td id="ft-text-step">0</td>
+              <td id="ft-text-loss">—</td>
+              <td>
+                <button id="ft-undo-text" class="sm" type="button">Undo</button>
+                <button id="ft-reset-text" class="sm" type="button">Reset</button>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Visual PHI</th>
+              <td id="ft-vision-mode">—</td>
+              <td id="ft-vision-step">0</td>
+              <td id="ft-vision-loss">—</td>
+              <td>
+                <button id="ft-undo-vision" class="sm" type="button">Undo</button>
+                <button id="ft-reset-vision" class="sm" type="button">Reset</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mut ft-settings-desc">Recent correction steps (labels and geometry only; no raw text, pixels or images are stored in this history).</p>
+      <div class="tor-relay-wrap">
+        <table class="pretty2" id="ft-history-table">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Model</th>
+              <th>Action</th>
+              <th>Sample</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" class="mut">No fine-tuning steps yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+<dialog id="preview-dialog" class="box">
+  <h2>Exact Cloud Payload Preview</h2>
+  <p class="mut" id="preview-desc"></p>
+  <div class="diff-box" id="preview-content"></div>
+  <div id="preview-token-wrap" class="preview-token-wrap" hidden>
+    <p class="mut preview-token-title">Local entity dictionary (never sent to Cloud AI):</p>
+    <div class="preview-token-scroll">
+      <table class="pretty2 preview-token-table" id="preview-token-table">
+        <thead>
+          <tr>
+            <th>Hash key</th>
+            <th>Type</th>
+            <th>Original entity</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <div id="preview-visual" class="preview-visual"></div>
+  <div class="dialog-actions">
+    <button id="preview-close" class="p">Close</button>
+  </div>
+</dialog>
+
+<dialog id="vault-dialog" class="box vault-dialog">
+  <h2>Vault</h2>
+
+  <section class="vault-section">
+    <h3>Anon features</h3>
+    <table class="pretty2" id="feature-download-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Size</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="mut">SAM 3 vision powers image auto-blur. It downloads ~3.5 GB into this machine's local model folder and runs through the local guard; nothing is uploaded.</p>
+  </section>
+
+  <section class="vault-section">
+    <h3>Your LLM API keys</h3>
+
+    <div id="llm-key-list" class="llm-key-list"></div>
+    <div class="dialog-actions spread" style="margin:6px 0">
+      <button id="llm-add-key" class="sm" type="button">+ Add key</button>
+    </div>
+
+    <h4 id="llm-form-title" class="llm-form-title">Add a key</h4>
+    <input type="hidden" id="llm-key-id">
+    <div class="form-row">
+      <label for="llm-label">Name</label>
+      <input type="text" id="llm-label" placeholder="e.g. My OpenAI" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row">
+      <label for="llm-provider">Provider</label>
+      <select id="llm-provider"></select>
+    </div>
+    <div class="form-row">
+      <label for="llm-base-url">API base URL</label>
+      <input type="text" id="llm-base-url" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row">
+      <label for="llm-api-key">API key</label>
+      <input type="password" id="llm-api-key" placeholder="your-api-key" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row">
+      <label for="llm-model">Model</label>
+      <input type="text" id="llm-model" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row">
+      <label for="llm-guard-url">Local Privacy Guard URL</label>
+      <input type="text" id="llm-guard-url" placeholder="http://localhost:8787" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row">
+      <label for="pdf-redactor-url">PDF Redactor URL</label>
+      <input type="text" id="pdf-redactor-url" placeholder="http://127.0.0.1:8000" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="mut" id="llm-msg"></div>
+    <div class="dialog-actions spread" style="margin-top:6px">
+      <button id="llm-test" class="sm" type="button">Test connection</button>
+      <button id="llm-save" class="sm" type="button">Save key</button>
+    </div>
+
+    <h4 class="llm-form-title">Import from curl</h4>
+    <div class="form-row">
+      <label for="llm-curl-input">curl command</label>
+      <textarea id="llm-curl-input" rows="3" placeholder="Paste a curl command with -H 'Authorization: Bearer ...' and -d '{...}'" autocomplete="off" spellcheck="false"></textarea>
+    </div>
+    <div class="mut" id="llm-curl-msg"></div>
+    <div class="dialog-actions spread" style="margin-top:6px">
+      <button id="llm-curl-import" class="sm" type="button">Import from curl</button>
+    </div>
+  </section>
+
+  <section class="vault-section">
+    <h3>Redacted PDF library</h3>
+    <p class="mut">Any PDF you upload is redacted by PdfRedactor before use, then saved here locally. Choose a redacted PDF from this library before sending.</p>
+    <div class="pdf-lib-actions">
+      <label class="sm pdf-lib-upload-btn">
+        Upload &amp; redact PDF
+        <input id="pdf-lib-upload" type="file" accept="application/pdf,.pdf" hidden>
+      </label>
+      <button id="pdf-lib-refresh" class="sm" type="button">Refresh</button>
+    </div>
+    <div class="mut" id="pdf-lib-msg"></div>
+    <div class="tor-relay-wrap">
+      <table class="pretty2" id="pdf-lib-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Size</th>
+            <th>Added</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="dialog-actions">
+    <button id="vault-close" class="p">Done</button>
+  </div>
+</dialog>
+
+<dialog id="diag-dialog" class="box">
+  <h2>AnonGPT Engine and Platform Diagnostics</h2>
+  <div class="diff-box" id="diag-content"></div>
+  <div class="dialog-actions spread">
+    <button id="test-llm" class="sm">Test LLM connection</button>
+    <button id="diag-close" class="p">Close</button>
+  </div>
+</dialog>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
